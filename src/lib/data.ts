@@ -91,8 +91,6 @@ export const initialProducts: Product[] = [
   { id: 'dolce-gusto-con-leche', name: 'Café con Leche Dolce Gusto', price: 5000, cost: 1048.08, category: 'cafes', stock: 2, emoji: '☕' },
 
   // Comidas (sin stock — se hacen al momento)
-  { id: 'pancho', name: 'Pancho', price: 2500, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
-  { id: 'pancho-completo', name: 'Pancho completo', price: 3500, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
   { id: 'pancho-aleman', name: 'Pancho Alemán', price: 7000, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
   { id: 'pizza-muzzarella', name: 'Pizza Muzzarella', price: 12000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
   { id: 'pizza-especial', name: 'Pizza Especial', price: 13000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
@@ -104,7 +102,7 @@ export const initialProducts: Product[] = [
 
 // IDs de los productos más vendidos (para la pestaña Favoritos)
 export const favoritosIds = [
-  'coca-500', 'coca-15', 'pancho', 'pancho-completo',
+  'coca-500', 'coca-15', 'pancho-aleman',
   'palito-bombon', 'palito-trio', 'fanta-500', 'pizza-muzzarella',
 ];
 
