@@ -16,13 +16,20 @@ export interface Sale {
 }
 
 const PRODUCTS_KEY = 'kiosco_products';
+const PRODUCTS_VERSION_KEY = 'kiosco_products_version';
 const SALES_KEY = 'kiosco_sales';
+
+// Incrementar cada vez que se actualicen los productos iniciales
+const CURRENT_PRODUCTS_VERSION = 2;
 
 export function getProducts(): Product[] {
   if (typeof window === 'undefined') return initialProducts;
+  const storedVersion = localStorage.getItem(PRODUCTS_VERSION_KEY);
   const stored = localStorage.getItem(PRODUCTS_KEY);
-  if (!stored) {
+  // Si la versión cambió o no hay datos, recargar desde los iniciales
+  if (!stored || storedVersion !== String(CURRENT_PRODUCTS_VERSION)) {
     localStorage.setItem(PRODUCTS_KEY, JSON.stringify(initialProducts));
+    localStorage.setItem(PRODUCTS_VERSION_KEY, String(CURRENT_PRODUCTS_VERSION));
     return initialProducts;
   }
   return JSON.parse(stored);
