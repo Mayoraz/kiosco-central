@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { categories, favoritosIds, comidaCategoryId, productGroups } from '@/lib/data';
+import { categories, favoritosIds, comidaCategoryId, productGroups, BRANDS } from '@/lib/data';
 import type { Product } from '@/lib/data';
 import type { OrderItem } from '@/lib/store';
 import { getProducts, saveSale, getTodayTotal } from '@/lib/store';
@@ -239,6 +239,18 @@ export default function POS() {
                         // Apply category accent via the first product's category
                         data-category={groupProds[0]?.category}
                       >
+                        {(() => {
+                          const firstBrand = groupProds[0]?.brand;
+                          const brand = firstBrand ? BRANDS[firstBrand] : null;
+                          return brand ? (
+                            <div
+                              className="rounded-lg px-3 py-1.5 text-center font-black text-[13px] tracking-tight self-start"
+                              style={{ background: brand.bg, color: brand.text }}
+                            >
+                              {brand.short || brand.name}
+                            </div>
+                          ) : null;
+                        })()}
                         <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
                           {group.name}
                         </span>
@@ -468,8 +480,16 @@ function ProductCard({ product, onAdd, accentClass }: {
         boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
       }}
     >
-      {product.image ? (
-        <img src={product.image} alt={product.name} className="w-14 h-14 object-contain self-center" />
+      {product.brand && BRANDS[product.brand] ? (
+        <div
+          className="rounded-lg px-3 py-1.5 text-center font-black text-[13px] tracking-tight self-start"
+          style={{
+            background: BRANDS[product.brand].bg,
+            color: BRANDS[product.brand].text,
+          }}
+        >
+          {BRANDS[product.brand].short || BRANDS[product.brand].name}
+        </div>
       ) : null}
       <span className="text-[15px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
         {product.name}

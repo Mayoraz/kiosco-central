@@ -20,7 +20,7 @@ const PRODUCTS_VERSION_KEY = 'kiosco_products_version';
 const SALES_KEY = 'kiosco_sales';
 
 // Incrementar cada vez que se actualicen los productos iniciales
-const CURRENT_PRODUCTS_VERSION = 3;
+const CURRENT_PRODUCTS_VERSION = 4;
 
 export function getProducts(): Product[] {
   if (typeof window === 'undefined') return initialProducts;
