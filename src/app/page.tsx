@@ -251,7 +251,7 @@ export default function POS() {
                             </div>
                           )}
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(groupProds.length, groupProds.length <= 4 ? 2 : 3)}, 1fr)` }}>
                           {groupProds.map(p => {
                             const idx = group.productIds.indexOf(p.id);
                             const label = group.variantLabels[idx] || p.name;
@@ -259,17 +259,14 @@ export default function POS() {
                               <button
                                 key={p.id}
                                 onClick={() => addToOrder(p)}
-                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer transition active:scale-95"
+                                className="px-1.5 py-1 rounded text-[11px] font-semibold cursor-pointer transition active:scale-95 text-center"
                                 style={{
                                   background: 'var(--surface-warm)',
                                   border: '1px solid var(--border)',
                                   color: 'var(--text-primary)',
                                 }}
                               >
-                                <span className="block leading-tight">{label}</span>
-                                <span className="block text-[10px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                                  {fmt(p.price)}
-                                </span>
+                                {label} <span className="font-medium" style={{ color: 'var(--text-muted)' }}>{fmt(p.price)}</span>
                               </button>
                             );
                           })}
