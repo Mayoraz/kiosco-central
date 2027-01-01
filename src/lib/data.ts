@@ -98,12 +98,6 @@ export const initialProducts: Product[] = [
   { id: 'pizza-especial', name: 'Pizza Especial', price: 13000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
   { id: 'pizza-napolitana', name: 'Pizza Napolitana', price: 13000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
 
-  { id: 'tostado', name: 'Tostado J+Q', price: 3500, cost: null, category: 'comidas', stock: null, emoji: '🥪' },
-  { id: 'hamburguesa', name: 'Hamburguesa', price: 4500, cost: null, category: 'comidas', stock: null, emoji: '🍔' },
-  { id: 'lomito', name: 'Lomito', price: 5000, cost: null, category: 'comidas', stock: null, emoji: '🍔' },
-  { id: 'empanada', name: 'Empanada', price: 1500, cost: null, category: 'comidas', stock: null, emoji: '🥟' },
-  { id: 'papas-fritas', name: 'Papas fritas', price: 2500, cost: null, category: 'comidas', stock: null, emoji: '🍟' },
-
   // Varios
   { id: 'papel-higienico', name: 'Papel Higiénico', price: 1500, cost: 587.17, category: 'varios', stock: null, emoji: '🧻' },
 ];
