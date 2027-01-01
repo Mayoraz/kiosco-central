@@ -93,7 +93,11 @@ export const initialProducts: Product[] = [
   // Comidas (sin stock — se hacen al momento)
   { id: 'pancho', name: 'Pancho', price: 2500, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
   { id: 'pancho-completo', name: 'Pancho completo', price: 3500, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
-  { id: 'pizza', name: 'Porción pizza', price: 3000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
+  { id: 'pancho-aleman', name: 'Pancho Alemán', price: 7000, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
+  { id: 'pizza-muzzarella', name: 'Pizza Muzzarella', price: 12000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
+  { id: 'pizza-especial', name: 'Pizza Especial', price: 13000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
+  { id: 'pizza-napolitana', name: 'Pizza Napolitana', price: 13000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
+
   { id: 'tostado', name: 'Tostado J+Q', price: 3500, cost: null, category: 'comidas', stock: null, emoji: '🥪' },
   { id: 'hamburguesa', name: 'Hamburguesa', price: 4500, cost: null, category: 'comidas', stock: null, emoji: '🍔' },
   { id: 'lomito', name: 'Lomito', price: 5000, cost: null, category: 'comidas', stock: null, emoji: '🍔' },
@@ -107,7 +111,7 @@ export const initialProducts: Product[] = [
 // IDs de los productos más vendidos (para la pestaña Favoritos)
 export const favoritosIds = [
   'coca-500', 'coca-15', 'pancho', 'pancho-completo',
-  'palito-bombon', 'palito-trio', 'fanta-500', 'pizza',
+  'palito-bombon', 'palito-trio', 'fanta-500', 'pizza-muzzarella',
 ];
 
 // IDs de categoría "comidas" para saber cuándo imprimir comanda a cocina
