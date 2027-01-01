@@ -468,6 +468,9 @@ function ProductCard({ product, onAdd, accentClass }: {
         boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
       }}
     >
+      {product.image ? (
+        <img src={product.image} alt={product.name} className="w-14 h-14 object-contain self-center" />
+      ) : null}
       <span className="text-[15px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
         {product.name}
       </span>
