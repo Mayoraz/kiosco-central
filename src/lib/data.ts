@@ -22,7 +22,6 @@ export interface Category {
 export const categories: Category[] = [
   { id: 'favoritos', name: 'Más vendidos', emoji: '⭐' },
   { id: 'gaseosas', name: 'Gaseosas', emoji: '🥤' },
-  { id: 'aguas', name: 'Aguas y Jugos', emoji: '💧' },
   { id: 'helados', name: 'Helados', emoji: '🍦' },
   { id: 'galletitas', name: 'Galletitas', emoji: '🍪' },
   { id: 'yerbas', name: 'Yerbas', emoji: '🧉' },
@@ -58,13 +57,13 @@ export const initialProducts: Product[] = [
   { id: 'powerade-blast', name: 'Powerade Blast 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 5, emoji: '⚡' },
   { id: 'powerade-tropical', name: 'Powerade Tropical 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 4, emoji: '⚡' },
 
-  // Aguas y Jugos
-  { id: 'cepita-naranja', name: 'Cepita Naranja 1L', price: 2500, cost: null, category: 'aguas', stock: 3, emoji: '🧃' },
-  { id: 'cepita-manzana', name: 'Cepita Manzana 1L', price: 2500, cost: null, category: 'aguas', stock: 4, emoji: '🧃' },
-  { id: 'tang-multifruta', name: 'Jugo Tang Multifruta', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
-  { id: 'tang-anana', name: 'Jugo Tang Ananá', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
-  { id: 'tang-manzana', name: 'Jugo Tang Manzana', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
-  { id: 'tang-naranja', name: 'Jugo Tang Naranja', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
+  // Aguas y Jugos (dentro de Gaseosas)
+  { id: 'cepita-naranja', name: 'Cepita Naranja 1L', price: 2500, cost: null, category: 'gaseosas', stock: 3, emoji: '🧃' },
+  { id: 'cepita-manzana', name: 'Cepita Manzana 1L', price: 2500, cost: null, category: 'gaseosas', stock: 4, emoji: '🧃' },
+  { id: 'tang-multifruta', name: 'Jugo Tang Multifruta', price: 1000, cost: 304.53, category: 'gaseosas', stock: 12, emoji: '🧃' },
+  { id: 'tang-anana', name: 'Jugo Tang Ananá', price: 1000, cost: 304.53, category: 'gaseosas', stock: 12, emoji: '🧃' },
+  { id: 'tang-manzana', name: 'Jugo Tang Manzana', price: 1000, cost: 304.53, category: 'gaseosas', stock: 12, emoji: '🧃' },
+  { id: 'tang-naranja', name: 'Jugo Tang Naranja', price: 1000, cost: 304.53, category: 'gaseosas', stock: 12, emoji: '🧃' },
 
   // Helados
   { id: 'palito-bombon', name: 'Palito Bombón', price: 3000, cost: 1141.94, category: 'helados', stock: 18, emoji: '🍦' },
