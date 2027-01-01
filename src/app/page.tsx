@@ -205,8 +205,8 @@ export default function POS() {
           </div>
 
           {/* Products grid */}
-          <div className="flex-1 p-5 overflow-y-auto">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+          <div className="flex-1 p-4 overflow-y-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 auto-rows-fr" style={{ minHeight: '100%' }}>
               {activeCategory === 'favoritos' ? (
                 filteredProducts.map(product => (
                   <ProductCard
@@ -244,14 +244,14 @@ export default function POS() {
                         <div className="flex items-center gap-2">
                           {brand && (
                             <div
-                              className="rounded px-2 py-0.5 font-black text-[12px] tracking-tight"
+                              className="rounded px-2.5 py-1 font-black text-sm tracking-tight"
                               style={{ background: brand.bg, color: brand.text }}
                             >
                               {brand.short || brand.name}
                             </div>
                           )}
                         </div>
-                        <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${Math.min(groupProds.length, groupProds.length <= 4 ? 2 : 3)}, 1fr)` }}>
+                        <div className="grid gap-1.5 flex-1 content-start" style={{ gridTemplateColumns: `repeat(${Math.min(groupProds.length, groupProds.length <= 4 ? 2 : 3)}, 1fr)` }}>
                           {groupProds.map(p => {
                             const idx = group.productIds.indexOf(p.id);
                             const label = group.variantLabels[idx] || p.name;
@@ -259,7 +259,7 @@ export default function POS() {
                               <button
                                 key={p.id}
                                 onClick={() => addToOrder(p)}
-                                className="px-1.5 py-1 rounded text-[11px] font-semibold cursor-pointer transition active:scale-95 text-center"
+                                className="px-2 py-2 rounded-lg text-xs font-semibold cursor-pointer transition active:scale-95 text-center"
                                 style={{
                                   background: 'var(--surface-warm)',
                                   border: '1px solid var(--border)',
@@ -476,7 +476,7 @@ function ProductCard({ product, onAdd, accentClass }: {
       <div className="flex items-center gap-2">
         {product.brand && BRANDS[product.brand] ? (
           <div
-            className="rounded px-2 py-0.5 font-black text-[11px] tracking-tight"
+            className="rounded px-2.5 py-1 font-black text-sm tracking-tight"
             style={{
               background: BRANDS[product.brand].bg,
               color: BRANDS[product.brand].text,
@@ -487,14 +487,14 @@ function ProductCard({ product, onAdd, accentClass }: {
         ) : null}
         {product.stock !== null && (
           <span
-            className="text-[10px] font-semibold ml-auto"
+            className="text-xs font-semibold ml-auto"
             style={{ color: product.stock < 5 ? '#dc2626' : 'var(--text-muted)' }}
           >
             {product.stock}u
           </span>
         )}
       </div>
-      <span className="text-[13px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
+      <span className="text-sm font-bold leading-tight flex-1" style={{ color: 'var(--text-primary)' }}>
         {product.name}
       </span>
       <div className="flex items-end justify-between w-full">
