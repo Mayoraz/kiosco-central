@@ -1,69 +1,261 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState, useEffect, useCallback } from 'react';
+import { categories, favoritosIds, comidaCategoryId } from '@/lib/data';
+import type { Product } from '@/lib/data';
+import type { OrderItem } from '@/lib/store';
+import { getProducts, saveSale, getTodayTotal } from '@/lib/store';
+import { generateTicketHTML, printTicket } from '@/lib/ticket';
+import Link from 'next/link';
+
+export default function POS() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [activeCategory, setActiveCategory] = useState('favoritos');
+  const [order, setOrder] = useState<OrderItem[]>([]);
+  const [showPayment, setShowPayment] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [lastPayMethod, setLastPayMethod] = useState('');
+  const [lastHadComanda, setLastHadComanda] = useState(false);
+  const [todayTotals, setTodayTotals] = useState({ efectivo: 0, transferencia: 0, total: 0 });
+
+  useEffect(() => {
+    setProducts(getProducts());
+    setTodayTotals(getTodayTotal());
+  }, []);
+
+  const filteredProducts = activeCategory === 'favoritos'
+    ? products.filter(p => favoritosIds.includes(p.id))
+    : products.filter(p => p.category === activeCategory);
+
+  const addToOrder = useCallback((product: Product) => {
+    setOrder(prev => {
+      const existing = prev.find(item => item.product.id === product.id);
+      if (existing) {
+        return prev.map(item =>
+          item.product.id === product.id
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        );
+      }
+      return [...prev, { product, qty: 1 }];
+    });
+  }, []);
+
+  const removeFromOrder = useCallback((productId: string) => {
+    setOrder(prev => {
+      const existing = prev.find(item => item.product.id === productId);
+      if (existing && existing.qty > 1) {
+        return prev.map(item =>
+          item.product.id === productId
+            ? { ...item, qty: item.qty - 1 }
+            : item
+        );
+      }
+      return prev.filter(item => item.product.id !== productId);
+    });
+  }, []);
+
+  const total = order.reduce((sum, item) => sum + item.product.price * item.qty, 0);
+  const itemCount = order.reduce((sum, item) => sum + item.qty, 0);
+  const hasComida = order.some(item => item.product.category === comidaCategoryId);
+
+  const handlePay = (method: 'efectivo' | 'transferencia') => {
+    const ticketNumber = Date.now() % 100000;
+    const sale = {
+      id: crypto.randomUUID(),
+      items: order,
+      total,
+      paymentMethod: method,
+      timestamp: new Date().toISOString(),
+      hasComanda: hasComida,
+    };
+
+    saveSale(sale);
+
+    // Imprimir ticket de caja
+    const ticketHTML = generateTicketHTML(order, total, method, ticketNumber);
+    printTicket(ticketHTML);
+
+    // Si hay comida, imprimir comanda a cocina
+    if (hasComida) {
+      setTimeout(() => {
+        const comandaHTML = generateTicketHTML(order, total, method, ticketNumber, true);
+        printTicket(comandaHTML);
+      }, 500);
+    }
+
+    setLastPayMethod(method);
+    setLastHadComanda(hasComida);
+    setShowPayment(false);
+    setShowConfirm(true);
+    setProducts(getProducts());
+    setTodayTotals(getTodayTotal());
+  };
+
+  const newSale = () => {
+    setOrder([]);
+    setShowConfirm(false);
+    setActiveCategory('favoritos');
+  };
+
+  const fmt = (n: number) => '$' + n.toLocaleString('es-AR');
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="h-screen flex flex-col bg-slate-100">
+      {/* Header */}
+      <header className="bg-slate-800 text-white px-6 py-3 flex items-center justify-between shrink-0">
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">🏪</span>
+          <h1 className="text-xl font-bold tracking-tight">Kiosco Central</h1>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="flex items-center gap-6 text-sm text-slate-400">
+          <div className="hidden md:flex items-center gap-4">
+            <span>Caja hoy: <strong className="text-white">{fmt(todayTotals.total)}</strong></span>
+            <span className="text-green-400">💵 {fmt(todayTotals.efectivo)}</span>
+            <span className="text-blue-400">📱 {fmt(todayTotals.transferencia)}</span>
+          </div>
+          <Link href="/stock" className="text-slate-400 hover:text-white transition text-sm flex items-center gap-1">
+            📦 Stock
+          </Link>
         </div>
-      </main>
+      </header>
+
+      <div className="flex-1 flex min-h-0">
+        {/* Left: Categories + Products */}
+        <div className="flex-1 flex flex-col min-w-0">
+          {/* Category tabs */}
+          <div className="flex gap-0 bg-white border-b-2 border-slate-200 px-2 overflow-x-auto shrink-0">
+            {categories.map(cat => (
+              <button
+                key={cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-[3px] transition cursor-pointer ${
+                  activeCategory === cat.id
+                    ? 'text-slate-800 border-blue-600'
+                    : 'text-slate-400 border-transparent hover:text-slate-600'
+                }`}
+              >
+                {cat.emoji} {cat.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Products grid */}
+          <div className="flex-1 p-4 overflow-y-auto">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+              {filteredProducts.map(product => (
+                <button
+                  key={product.id}
+                  onClick={() => addToOrder(product)}
+                  className="bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer flex flex-col items-center gap-2 hover:border-blue-400 hover:shadow-md transition active:scale-95 min-h-[100px]"
+                >
+                  <span className="text-3xl">{product.emoji}</span>
+                  <span className="text-sm font-semibold text-slate-800 text-center leading-tight">{product.name}</span>
+                  <span className="text-sm text-slate-500">{fmt(product.price)}</span>
+                  {product.stock !== null && (
+                    <span className={`text-xs ${product.stock < 5 ? 'text-red-600 font-bold' : 'text-slate-400'}`}>
+                      Stock: {product.stock}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Order panel */}
+        <div className="w-[340px] bg-white border-l-2 border-slate-200 flex flex-col shrink-0">
+          <div className="px-5 py-4 border-b border-slate-200">
+            <div className="text-base font-bold text-slate-800">Ticket actual</div>
+            <div className="text-xs text-slate-400 mt-0.5">{itemCount === 0 ? 'Sin productos' : `${itemCount} productos`}</div>
+          </div>
+
+          <div className="flex-1 overflow-y-auto py-2">
+            {order.length === 0 ? (
+              <div className="px-5 py-10 text-center text-slate-400 text-sm">
+                <div className="text-4xl mb-3">🛒</div>
+                Tocá un producto para agregarlo
+              </div>
+            ) : (
+              order.map(item => (
+                <div key={item.product.id} className="flex items-center px-5 py-2.5 gap-3">
+                  <span className="text-xl">{item.product.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-medium text-slate-800 truncate">{item.product.name}</div>
+                    <div className="text-xs text-slate-400">{fmt(item.product.price)} c/u</div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button onClick={() => removeFromOrder(item.product.id)} className="w-7 h-7 rounded-md border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer" aria-label="Quitar uno">−</button>
+                    <span className="text-sm font-semibold w-5 text-center">{item.qty}</span>
+                    <button onClick={() => addToOrder(item.product)} className="w-7 h-7 rounded-md border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer" aria-label="Agregar uno">+</button>
+                  </div>
+                  <span className="text-sm font-semibold text-slate-800 min-w-[60px] text-right">
+                    {fmt(item.product.price * item.qty)}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="border-t-2 border-slate-200 px-5 py-4">
+            <div className="flex justify-between items-center mb-4">
+              <span className="text-lg font-bold text-slate-800">TOTAL</span>
+              <span className="text-2xl font-bold text-slate-800">{fmt(total)}</span>
+            </div>
+            <button
+              onClick={() => order.length > 0 && setShowPayment(true)}
+              className={`w-full py-4 rounded-xl text-lg font-bold transition cursor-pointer ${
+                order.length > 0
+                  ? 'bg-green-600 text-white hover:bg-green-700 active:scale-[0.98]'
+                  : 'bg-slate-300 text-white cursor-not-allowed'
+              }`}
+            >
+              COBRAR
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Payment modal */}
+      {showPayment && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-10 w-[480px] text-center">
+            <h2 className="text-2xl font-bold text-slate-800 mb-2">¿Cómo paga?</h2>
+            <div className="text-3xl font-bold text-slate-900 mb-8">{fmt(total)}</div>
+            <div className="flex gap-4">
+              <button onClick={() => handlePay('efectivo')} className="flex-1 py-6 bg-green-600 text-white rounded-2xl cursor-pointer hover:bg-green-700 transition flex flex-col items-center gap-2">
+                <span className="text-4xl">💵</span>
+                <span className="text-xl font-bold">Efectivo</span>
+              </button>
+              <button onClick={() => handlePay('transferencia')} className="flex-1 py-6 bg-blue-600 text-white rounded-2xl cursor-pointer hover:bg-blue-700 transition flex flex-col items-center gap-2">
+                <span className="text-4xl">📱</span>
+                <span className="text-xl font-bold">Transferencia</span>
+              </button>
+            </div>
+            <button onClick={() => setShowPayment(false)} className="mt-5 px-8 py-3 bg-slate-100 rounded-xl text-slate-500 cursor-pointer hover:bg-slate-200 transition font-medium">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation modal */}
+      {showConfirm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl p-12 w-[400px] text-center">
+            <div className="text-6xl mb-4">✅</div>
+            <h2 className="text-2xl font-bold text-slate-800 mb-2">
+              {lastPayMethod === 'efectivo' ? 'Efectivo' : 'Transferencia'}
+            </h2>
+            <p className="text-base text-slate-500 mb-6">
+              {lastHadComanda ? 'Ticket impreso + comanda a cocina' : 'Ticket impreso'}
+            </p>
+            <button onClick={newSale} className="px-12 py-4 bg-slate-800 text-white rounded-xl text-lg font-bold cursor-pointer hover:bg-slate-900 transition">
+              Nueva venta
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

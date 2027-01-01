@@ -1,0 +1,117 @@
+// Base de datos de productos del Kiosco Central de la Isla
+// Datos reales cargados en Fudo el 31/12/2026
+
+export interface Product {
+  id: string;
+  name: string;
+  price: number;
+  cost: number | null;
+  category: string;
+  subcategory?: string;
+  stock: number | null; // null = sin control de stock (comidas hechas al momento)
+  emoji: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  emoji: string;
+  subcategories?: string[];
+}
+
+export const categories: Category[] = [
+  { id: 'favoritos', name: 'Más vendidos', emoji: '⭐' },
+  { id: 'gaseosas', name: 'Gaseosas', emoji: '🥤' },
+  { id: 'aguas', name: 'Aguas y Jugos', emoji: '💧' },
+  { id: 'helados', name: 'Helados', emoji: '🍦' },
+  { id: 'galletitas', name: 'Galletitas', emoji: '🍪' },
+  { id: 'yerbas', name: 'Yerbas', emoji: '🧉' },
+  { id: 'cafes', name: 'Cafés', emoji: '☕' },
+  { id: 'comidas', name: 'Comidas', emoji: '🌭' },
+  { id: 'varios', name: 'Varios', emoji: '📦' },
+];
+
+export const initialProducts: Product[] = [
+  // Gaseosas
+  { id: 'coca-500', name: 'Coca-Cola 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 4, emoji: '🥤' },
+  { id: 'coca-500-zero', name: 'Coca-Cola Zero 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 24, emoji: '🥤' },
+  { id: 'coca-15', name: 'Coca-Cola 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 4, emoji: '🥤' },
+  { id: 'coca-15-zero', name: 'Coca-Cola Zero 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 6, emoji: '🥤' },
+  { id: 'sprite-15', name: 'Sprite 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 12, emoji: '🥤' },
+  { id: 'fanta-500', name: 'Fanta 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 12, emoji: '🍊' },
+
+  // Aquarius
+  { id: 'aquarius-15-pera', name: 'Aquarius Pera 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 3, emoji: '🥤' },
+  { id: 'aquarius-15-uva', name: 'Aquarius Uva Verde 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 3, emoji: '🥤' },
+  { id: 'aquarius-15-naranja', name: 'Aquarius Naranja 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 3, emoji: '🥤' },
+  { id: 'aquarius-15-manzana', name: 'Aquarius Manzana 1.5L', price: 3000, cost: null, category: 'gaseosas', stock: 2, emoji: '🥤' },
+  { id: 'aquarius-500-naranja', name: 'Aquarius Naranja 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 6, emoji: '🥤' },
+  { id: 'aquarius-500-uva', name: 'Aquarius Uva 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 6, emoji: '🥤' },
+  { id: 'aquarius-500-pomelo', name: 'Aquarius Pomelo 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 1, emoji: '🥤' },
+  { id: 'aquarius-500-limonada', name: 'Aquarius Limonada 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 2, emoji: '🥤' },
+  { id: 'aquarius-500-pera', name: 'Aquarius Pera 500ml', price: 1500, cost: null, category: 'gaseosas', stock: 6, emoji: '🥤' },
+
+  // Powerade
+  { id: 'powerade-manzana', name: 'Powerade Manzana 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 4, emoji: '⚡' },
+  { id: 'powerade-uva', name: 'Powerade Uva 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 3, emoji: '⚡' },
+  { id: 'powerade-naranja', name: 'Powerade Naranja 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 3, emoji: '⚡' },
+  { id: 'powerade-blast', name: 'Powerade Blast 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 5, emoji: '⚡' },
+  { id: 'powerade-tropical', name: 'Powerade Tropical 500ml', price: 2000, cost: null, category: 'gaseosas', stock: 4, emoji: '⚡' },
+
+  // Aguas y Jugos
+  { id: 'cepita-naranja', name: 'Cepita Naranja 1L', price: 2500, cost: null, category: 'aguas', stock: 3, emoji: '🧃' },
+  { id: 'cepita-manzana', name: 'Cepita Manzana 1L', price: 2500, cost: null, category: 'aguas', stock: 4, emoji: '🧃' },
+  { id: 'tang-multifruta', name: 'Jugo Tang Multifruta', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
+  { id: 'tang-anana', name: 'Jugo Tang Ananá', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
+  { id: 'tang-manzana', name: 'Jugo Tang Manzana', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
+  { id: 'tang-naranja', name: 'Jugo Tang Naranja', price: 1000, cost: 304.53, category: 'aguas', stock: 12, emoji: '🧃' },
+
+  // Helados
+  { id: 'palito-bombon', name: 'Palito Bombón', price: 3000, cost: 1141.94, category: 'helados', stock: 18, emoji: '🍦' },
+  { id: 'palito-magic', name: 'Palito Magic', price: 2500, cost: 720.04, category: 'helados', stock: 24, emoji: '🍦' },
+  { id: 'palito-samba', name: 'Palito Samba', price: 3500, cost: 1333.93, category: 'helados', stock: 15, emoji: '🍦' },
+  { id: 'palito-trio', name: 'Palito Trio', price: 2500, cost: 583.63, category: 'helados', stock: 24, emoji: '🍦' },
+  { id: 'palito-lungo', name: 'Palito Lungo', price: 3000, cost: 1126.05, category: 'helados', stock: 21, emoji: '🍦' },
+
+  // Galletitas
+  { id: 'kesitas', name: 'Galletitas Kesitas', price: 3000, cost: 1479.99, category: 'galletitas', stock: 4, emoji: '🍪' },
+  { id: 'rex', name: 'Galletitas Rex', price: 3000, cost: 1479.99, category: 'galletitas', stock: 2, emoji: '🍪' },
+  { id: 'alem-malteria', name: 'Galleta Alem Malteria', price: 3000, cost: 1428.10, category: 'galletitas', stock: 5, emoji: '🍪' },
+  { id: 'alem-cubito', name: 'Galleta Alem Cubito', price: 3000, cost: 1634.00, category: 'galletitas', stock: 4, emoji: '🍪' },
+  { id: 'surtido-bagley', name: 'Surtido Bagley', price: 4000, cost: 2285.31, category: 'galletitas', stock: 4, emoji: '🍪' },
+  { id: 'trio-pepas', name: 'Galletitas Trio Pepas', price: 3000, cost: 1479.99, category: 'galletitas', stock: 2, emoji: '🍪' },
+  { id: 'satur-talitas', name: 'Galletitas Satur Talitas', price: 3000, cost: 1054.03, category: 'galletitas', stock: 11, emoji: '🍪' },
+
+  // Yerbas
+  { id: 'taragui-500', name: 'Taragüi 500g', price: 4500, cost: null, category: 'yerbas', stock: null, emoji: '🧉' },
+  { id: 'mananita-500', name: 'Mañanita 500g', price: 4500, cost: null, category: 'yerbas', stock: null, emoji: '🧉' },
+  { id: 'nobleza-gaucha-500', name: 'Nobleza Gaucha 500g', price: 4500, cost: null, category: 'yerbas', stock: null, emoji: '🧉' },
+  { id: 'rei-verde-500', name: 'Rei Verde Amarilla 500g', price: 5500, cost: null, category: 'yerbas', stock: null, emoji: '🧉' },
+  { id: 'uruguai-500', name: 'Uruguai 500g', price: 5500, cost: null, category: 'yerbas', stock: null, emoji: '🧉' },
+
+  // Cafés
+  { id: 'dolce-gusto-lungo', name: 'Café Dolce Gusto Lungo', price: 5000, cost: 3221.92, category: 'cafes', stock: 5, emoji: '☕' },
+  { id: 'dolce-gusto-con-leche', name: 'Café con Leche Dolce Gusto', price: 5000, cost: 1048.08, category: 'cafes', stock: 2, emoji: '☕' },
+
+  // Comidas (sin stock — se hacen al momento)
+  { id: 'pancho', name: 'Pancho', price: 2500, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
+  { id: 'pancho-completo', name: 'Pancho completo', price: 3500, cost: null, category: 'comidas', stock: null, emoji: '🌭' },
+  { id: 'pizza', name: 'Porción pizza', price: 3000, cost: null, category: 'comidas', stock: null, emoji: '🍕' },
+  { id: 'tostado', name: 'Tostado J+Q', price: 3500, cost: null, category: 'comidas', stock: null, emoji: '🥪' },
+  { id: 'hamburguesa', name: 'Hamburguesa', price: 4500, cost: null, category: 'comidas', stock: null, emoji: '🍔' },
+  { id: 'lomito', name: 'Lomito', price: 5000, cost: null, category: 'comidas', stock: null, emoji: '🍔' },
+  { id: 'empanada', name: 'Empanada', price: 1500, cost: null, category: 'comidas', stock: null, emoji: '🥟' },
+  { id: 'papas-fritas', name: 'Papas fritas', price: 2500, cost: null, category: 'comidas', stock: null, emoji: '🍟' },
+
+  // Varios
+  { id: 'papel-higienico', name: 'Papel Higiénico', price: 1500, cost: 587.17, category: 'varios', stock: null, emoji: '🧻' },
+];
+
+// IDs de los productos más vendidos (para la pestaña Favoritos)
+export const favoritosIds = [
+  'coca-500', 'coca-15', 'pancho', 'pancho-completo',
+  'palito-bombon', 'palito-trio', 'fanta-500', 'pizza',
+];
+
+// IDs de categoría "comidas" para saber cuándo imprimir comanda a cocina
+export const comidaCategoryId = 'comidas';
