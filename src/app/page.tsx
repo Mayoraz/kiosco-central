@@ -251,7 +251,7 @@ export default function POS() {
                             </div>
                           )}
                         </div>
-                        <div className="grid gap-1.5 flex-1 content-start" style={{ gridTemplateColumns: `repeat(${Math.min(groupProds.length, groupProds.length <= 4 ? 2 : 3)}, 1fr)` }}>
+                        <div className="flex flex-col gap-1.5 flex-1">
                           {groupProds.map(p => {
                             const idx = group.productIds.indexOf(p.id);
                             const label = group.variantLabels[idx] || p.name;
