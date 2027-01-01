@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Kiosco Central",
-  description: "Sistema de ventas - Kiosco Central de la Isla",
+  title: "La Träctoría",
+  description: "Sistema de ventas - La Träctoría, Sándwiches & Panchos",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

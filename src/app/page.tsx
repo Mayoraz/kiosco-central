@@ -103,10 +103,13 @@ export default function POS() {
   return (
     <div className="h-screen flex flex-col bg-slate-100">
       {/* Header */}
-      <header className="bg-slate-800 text-white px-6 py-3 flex items-center justify-between shrink-0">
+      <header className="text-white px-6 py-3 flex items-center justify-between shrink-0" style={{ background: '#1a3a2a' }}>
         <div className="flex items-center gap-3">
-          <span className="text-2xl">🏪</span>
-          <h1 className="text-xl font-bold tracking-tight">Kiosco Central</h1>
+          <div className="w-7 h-7 rounded" style={{ background: 'repeating-conic-gradient(#faf6ed 0% 25%, transparent 0% 50%) 0 0 / 8px 8px' }} />
+          <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
+            <span style={{ fontFamily: "'Playfair Display', Georgia, serif", letterSpacing: '0.02em' }}>LA TRÄCTORÍA</span>
+            <span className="text-xs font-medium opacity-60 tracking-wider">SÁNDWICHES &amp; PANCHOS</span>
+          </h1>
         </div>
         <div className="flex items-center gap-6 text-sm text-slate-400">
           <div className="hidden md:flex items-center gap-4">
