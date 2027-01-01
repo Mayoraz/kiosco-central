@@ -1,26 +1,51 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand-dark: #1a2e1f;
+  --brand-green: #2d5a3d;
+  --brand-accent: #c8a45c;
+  --brand-accent-light: #e8d5a0;
+  --surface: #faf8f4;
+  --surface-warm: #f3efe8;
+  --card: #ffffff;
+  --text-primary: #1a1a1a;
+  --text-secondary: #5a5a5a;
+  --text-muted: #9a9a9a;
+  --border: #e8e4dc;
+  --border-light: #f0ece4;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-background: var(--surface);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-dm-sans);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-dm-sans, 'DM Sans', system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
 }
+
+/* Category color accents */
+.cat-accent-gaseosas { border-left-color: #3b82f6; }
+.cat-accent-kiosco { border-left-color: #d97706; }
+.cat-accent-cafes { border-left-color: #92400e; }
+.cat-accent-comidas { border-left-color: #dc2626; }
+.cat-accent-varios { border-left-color: #6b7280; }
+.cat-accent-favoritos { border-left-color: var(--brand-accent); }
+
+/* Active category pill colors */
+.cat-pill-gaseosas { background: #dbeafe; color: #1e40af; }
+.cat-pill-kiosco { background: #fef3c7; color: #92400e; }
+.cat-pill-cafes { background: #fde68a; color: #78350f; }
+.cat-pill-comidas { background: #fee2e2; color: #991b1b; }
+.cat-pill-varios { background: #f3f4f6; color: #374151; }
+.cat-pill-favoritos { background: #fef3c7; color: #92400e; }
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }

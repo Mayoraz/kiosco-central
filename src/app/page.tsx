@@ -1,12 +1,31 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { categories, favoritosIds, comidaCategoryId, productGroups, groupedProductIds } from '@/lib/data';
+import { categories, favoritosIds, comidaCategoryId, productGroups } from '@/lib/data';
 import type { Product } from '@/lib/data';
 import type { OrderItem } from '@/lib/store';
 import { getProducts, saveSale, getTodayTotal } from '@/lib/store';
 import { generateTicketHTML, printTicket } from '@/lib/ticket';
 import Link from 'next/link';
+
+// Category color mapping
+const catColors: Record<string, string> = {
+  favoritos: 'cat-accent-favoritos',
+  gaseosas: 'cat-accent-gaseosas',
+  kiosco: 'cat-accent-kiosco',
+  cafes: 'cat-accent-cafes',
+  comidas: 'cat-accent-comidas',
+  varios: 'cat-accent-varios',
+};
+
+const catPillColors: Record<string, string> = {
+  favoritos: 'cat-pill-favoritos',
+  gaseosas: 'cat-pill-gaseosas',
+  kiosco: 'cat-pill-kiosco',
+  cafes: 'cat-pill-cafes',
+  comidas: 'cat-pill-comidas',
+  varios: 'cat-pill-varios',
+};
 
 export default function POS() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -71,12 +90,9 @@ export default function POS() {
     };
 
     saveSale(sale);
-
-    // Imprimir ticket de caja
     const ticketHTML = generateTicketHTML(order, total, method, ticketNumber);
     printTicket(ticketHTML);
 
-    // Si hay comida, imprimir comanda a cocina
     if (hasComida) {
       setTimeout(() => {
         const comandaHTML = generateTicketHTML(order, total, method, ticketNumber, true);
@@ -101,63 +117,110 @@ export default function POS() {
   const fmt = (n: number) => '$' + n.toLocaleString('es-AR');
 
   return (
-    <div className="h-screen flex flex-col bg-slate-100">
-      {/* Header */}
-      <header className="text-white px-6 py-3 flex items-center justify-between shrink-0" style={{ background: '#1a3a2a' }}>
-        <div className="flex items-center gap-3">
-          <div className="w-7 h-7 rounded" style={{ background: 'repeating-conic-gradient(#faf6ed 0% 25%, transparent 0% 50%) 0 0 / 8px 8px' }} />
-          <h1 className="text-xl font-bold tracking-tight flex items-center gap-2">
-            <span style={{ fontFamily: "'Playfair Display', Georgia, serif", letterSpacing: '0.02em' }}>LA TRÄCTORÍA</span>
-            <span className="text-xs font-medium opacity-60 tracking-wider">SÁNDWICHES &amp; PANCHOS</span>
-          </h1>
-        </div>
-        <div className="flex items-center gap-6 text-sm text-slate-400">
-          <div className="hidden md:flex items-center gap-4">
-            <span>Caja hoy: <strong className="text-white">{fmt(todayTotals.total)}</strong></span>
-            <span className="text-green-400">💵 {fmt(todayTotals.efectivo)}</span>
-            <span className="text-blue-400">📱 {fmt(todayTotals.transferencia)}</span>
+    <div className="h-screen flex flex-col" style={{ background: 'var(--surface)' }}>
+      {/* ─── HEADER ─── */}
+      <header
+        className="shrink-0 px-8 flex items-center justify-between"
+        style={{
+          background: 'linear-gradient(135deg, #1a2e1f 0%, #243d2c 100%)',
+          height: '72px',
+          borderBottom: '3px solid var(--brand-accent)',
+        }}
+      >
+        <div className="flex items-center gap-4">
+          {/* Brand mark */}
+          <div
+            className="w-10 h-10 rounded-lg flex items-center justify-center text-lg font-black"
+            style={{ background: 'var(--brand-accent)', color: 'var(--brand-dark)' }}
+          >
+            T
           </div>
-          <Link href="/stock" className="text-slate-400 hover:text-white transition text-sm flex items-center gap-1">
-            📦 Stock
+          <div>
+            <h1
+              className="text-xl font-extrabold tracking-wide text-white leading-none"
+              style={{ letterSpacing: '0.08em' }}
+            >
+              LA TRÄCTORÍA
+            </h1>
+            <span
+              className="text-[11px] font-medium tracking-widest uppercase leading-none"
+              style={{ color: 'var(--brand-accent-light)', opacity: 0.8 }}
+            >
+              Sándwiches &amp; Panchos
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center gap-8">
+          <div className="hidden md:flex items-center gap-5 text-sm">
+            <div className="flex flex-col items-end">
+              <span className="text-[11px] uppercase tracking-wider" style={{ color: 'var(--brand-accent-light)', opacity: 0.6 }}>Caja hoy</span>
+              <span className="text-lg font-bold text-white tabular-nums">{fmt(todayTotals.total)}</span>
+            </div>
+            <div className="w-px h-8" style={{ background: 'rgba(255,255,255,0.15)' }} />
+            <div className="flex gap-4">
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] uppercase tracking-wider text-green-400/70">Efvo</span>
+                <span className="text-sm font-semibold text-green-400 tabular-nums">{fmt(todayTotals.efectivo)}</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-[10px] uppercase tracking-wider text-blue-400/70">Transf</span>
+                <span className="text-sm font-semibold text-blue-400 tabular-nums">{fmt(todayTotals.transferencia)}</span>
+              </div>
+            </div>
+          </div>
+          <Link
+            href="/stock"
+            className="px-4 py-2 rounded-lg text-sm font-semibold transition"
+            style={{
+              background: 'rgba(255,255,255,0.1)',
+              color: 'var(--brand-accent-light)',
+            }}
+          >
+            Stock
           </Link>
         </div>
       </header>
 
       <div className="flex-1 flex min-h-0">
-        {/* Left: Categories + Products */}
+        {/* ─── LEFT: Categories + Products ─── */}
         <div className="flex-1 flex flex-col min-w-0">
-          {/* Category tabs */}
-          <div className="flex gap-0 bg-white border-b-2 border-slate-200 px-2 overflow-x-auto shrink-0">
+          {/* Category pills */}
+          <div
+            className="flex gap-2 px-5 py-3 overflow-x-auto shrink-0"
+            style={{ background: 'var(--surface-warm)', borderBottom: '1px solid var(--border)' }}
+          >
             {categories.map(cat => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
-                className={`px-4 py-3 text-sm font-semibold whitespace-nowrap border-b-[3px] transition cursor-pointer ${
+                className={`px-5 py-2.5 text-sm font-bold whitespace-nowrap rounded-full transition cursor-pointer ${
                   activeCategory === cat.id
-                    ? 'text-slate-800 border-blue-600'
-                    : 'text-slate-400 border-transparent hover:text-slate-600'
+                    ? catPillColors[cat.id] || 'bg-slate-200 text-slate-800'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)] hover:bg-white/60'
                 }`}
               >
-                {cat.emoji} {cat.name}
+                {cat.name}
               </button>
             ))}
           </div>
 
           {/* Products grid */}
-          <div className="flex-1 p-4 overflow-y-auto">
+          <div className="flex-1 p-5 overflow-y-auto">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
               {activeCategory === 'favoritos' ? (
-                /* Favoritos: botones individuales para acceso rápido */
                 filteredProducts.map(product => (
-                  <ProductButton key={product.id} product={product} onAdd={addToOrder} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    onAdd={addToOrder}
+                    accentClass={catColors[product.category] || catColors.varios}
+                  />
                 ))
               ) : (
-                /* Otras categorías: agrupar variantes */
                 (() => {
                   const usedIds = new Set<string>();
                   const elements: React.ReactNode[] = [];
 
-                  // Grupos que aplican a esta categoría
                   for (const group of productGroups) {
                     const groupProds = group.productIds
                       .map(id => products.find(p => p.id === id))
@@ -165,12 +228,21 @@ export default function POS() {
                     if (groupProds.length === 0) continue;
 
                     elements.push(
-                      <div key={group.key} className="bg-white border-2 border-slate-200 rounded-xl p-3 flex flex-col items-center gap-2 min-h-[90px]">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-2xl">{group.emoji}</span>
-                          <span className="text-sm font-bold text-slate-800">{group.name}</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 justify-center w-full">
+                      <div
+                        key={group.key}
+                        className="rounded-xl p-4 flex flex-col gap-3 border-l-4"
+                        style={{
+                          background: 'var(--card)',
+                          border: '1px solid var(--border)',
+                          borderLeft: '4px solid',
+                        }}
+                        // Apply category accent via the first product's category
+                        data-category={groupProds[0]?.category}
+                      >
+                        <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                          {group.name}
+                        </span>
+                        <div className="flex flex-wrap gap-2">
                           {groupProds.map(p => {
                             const idx = group.productIds.indexOf(p.id);
                             const label = group.variantLabels[idx] || p.name;
@@ -178,10 +250,17 @@ export default function POS() {
                               <button
                                 key={p.id}
                                 onClick={() => addToOrder(p)}
-                                className="flex-1 min-w-[50px] px-2 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 cursor-pointer hover:border-blue-400 hover:bg-white transition active:scale-93 text-center"
+                                className="flex-1 min-w-[60px] px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition active:scale-95"
+                                style={{
+                                  background: 'var(--surface-warm)',
+                                  border: '1px solid var(--border)',
+                                  color: 'var(--text-primary)',
+                                }}
                               >
                                 <span className="block leading-tight">{label}</span>
-                                <span className="block text-[10px] text-slate-500 font-medium mt-0.5">{fmt(p.price)}</span>
+                                <span className="block text-[10px] font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                                  {fmt(p.price)}
+                                </span>
                               </button>
                             );
                           })}
@@ -191,10 +270,16 @@ export default function POS() {
                     groupProds.forEach(p => usedIds.add(p.id));
                   }
 
-                  // Productos individuales (no agrupados)
                   for (const product of filteredProducts) {
                     if (!usedIds.has(product.id)) {
-                      elements.push(<ProductButton key={product.id} product={product} onAdd={addToOrder} />);
+                      elements.push(
+                        <ProductCard
+                          key={product.id}
+                          product={product}
+                          onAdd={addToOrder}
+                          accentClass={catColors[activeCategory] || catColors.varios}
+                        />
+                      );
                     }
                   }
 
@@ -205,33 +290,62 @@ export default function POS() {
           </div>
         </div>
 
-        {/* Right: Order panel */}
-        <div className="w-[340px] bg-white border-l-2 border-slate-200 flex flex-col shrink-0">
-          <div className="px-5 py-4 border-b border-slate-200">
-            <div className="text-base font-bold text-slate-800">Ticket actual</div>
-            <div className="text-xs text-slate-400 mt-0.5">{itemCount === 0 ? 'Sin productos' : `${itemCount} productos`}</div>
+        {/* ─── RIGHT: Order panel ─── */}
+        <div
+          className="w-[340px] flex flex-col shrink-0"
+          style={{
+            background: 'var(--card)',
+            borderLeft: '2px solid var(--border)',
+          }}
+        >
+          <div className="px-6 py-5" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
+              Ticket actual
+            </div>
+            <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              {itemCount === 0 ? 'Sin productos' : `${itemCount} producto${itemCount !== 1 ? 's' : ''}`}
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto py-2">
             {order.length === 0 ? (
-              <div className="px-5 py-10 text-center text-slate-400 text-sm">
-                <div className="text-4xl mb-3">🛒</div>
-                Tocá un producto para agregarlo
+              <div className="px-6 py-16 text-center" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-5xl mb-4 opacity-30">‹ ›</div>
+                <span className="text-sm">Tocá un producto para agregarlo</span>
               </div>
             ) : (
               order.map(item => (
-                <div key={item.product.id} className="flex items-center px-5 py-2.5 gap-3">
-                  <span className="text-xl">{item.product.emoji}</span>
+                <div key={item.product.id} className="flex items-center px-6 py-3 gap-3">
                   <div className="flex-1 min-w-0">
-                    <div className="text-sm font-medium text-slate-800 truncate">{item.product.name}</div>
-                    <div className="text-xs text-slate-400">{fmt(item.product.price)} c/u</div>
+                    <div className="text-sm font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
+                      {item.product.name}
+                    </div>
+                    <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      {fmt(item.product.price)} c/u
+                    </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <button onClick={() => removeFromOrder(item.product.id)} className="w-7 h-7 rounded-md border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer" aria-label="Quitar uno">−</button>
-                    <span className="text-sm font-semibold w-5 text-center">{item.qty}</span>
-                    <button onClick={() => addToOrder(item.product)} className="w-7 h-7 rounded-md border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer" aria-label="Agregar uno">+</button>
+                    <button
+                      onClick={() => removeFromOrder(item.product.id)}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-base cursor-pointer transition"
+                      style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+                      aria-label="Quitar uno"
+                    >
+                      −
+                    </button>
+                    <span className="text-sm font-bold w-6 text-center tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                      {item.qty}
+                    </span>
+                    <button
+                      onClick={() => addToOrder(item.product)}
+                      className="w-8 h-8 rounded-lg flex items-center justify-center text-base cursor-pointer transition"
+                      style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+                      aria-label="Agregar uno"
+                    >
+                      +
+                    </button>
                   </div>
-                  <span className="text-sm font-semibold text-slate-800 min-w-[60px] text-right">
+                  <span className="text-sm font-bold min-w-[65px] text-right tabular-nums" style={{ color: 'var(--text-primary)' }}>
                     {fmt(item.product.price * item.qty)}
                   </span>
                 </div>
@@ -239,60 +353,95 @@ export default function POS() {
             )}
           </div>
 
-          <div className="border-t-2 border-slate-200 px-5 py-4">
-            <div className="flex justify-between items-center mb-4">
-              <span className="text-lg font-bold text-slate-800">TOTAL</span>
-              <span className="text-2xl font-bold text-slate-800">{fmt(total)}</span>
+          <div className="px-6 py-5" style={{ borderTop: '2px solid var(--border)' }}>
+            <div className="flex justify-between items-center mb-5">
+              <span className="text-sm font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+                Total
+              </span>
+              <span className="text-3xl font-extrabold tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                {fmt(total)}
+              </span>
             </div>
             <button
               onClick={() => order.length > 0 && setShowPayment(true)}
-              className={`w-full py-4 rounded-xl text-lg font-bold transition cursor-pointer ${
-                order.length > 0
-                  ? 'bg-green-600 text-white hover:bg-green-700 active:scale-[0.98]'
-                  : 'bg-slate-300 text-white cursor-not-allowed'
-              }`}
+              className="w-full py-4 rounded-xl text-base font-bold uppercase tracking-wider transition cursor-pointer"
+              style={{
+                background: order.length > 0
+                  ? 'var(--brand-green)'
+                  : 'var(--border)',
+                color: order.length > 0 ? 'white' : 'var(--text-muted)',
+                letterSpacing: '0.1em',
+              }}
             >
-              COBRAR
+              Cobrar
             </button>
           </div>
         </div>
       </div>
 
-      {/* Payment modal */}
+      {/* ─── Payment modal ─── */}
       {showPayment && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-10 w-[480px] text-center">
-            <h2 className="text-2xl font-bold text-slate-800 mb-2">¿Cómo paga?</h2>
-            <div className="text-3xl font-bold text-slate-900 mb-8">{fmt(total)}</div>
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm">
+          <div className="rounded-2xl p-10 w-[460px] text-center" style={{ background: 'var(--card)' }}>
+            <h2 className="text-lg font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
+              ¿Cómo paga?
+            </h2>
+            <div className="text-4xl font-extrabold mb-8 tabular-nums" style={{ color: 'var(--text-primary)' }}>
+              {fmt(total)}
+            </div>
             <div className="flex gap-4">
-              <button onClick={() => handlePay('efectivo')} className="flex-1 py-6 bg-green-600 text-white rounded-2xl cursor-pointer hover:bg-green-700 transition flex flex-col items-center gap-2">
-                <span className="text-4xl">💵</span>
-                <span className="text-xl font-bold">Efectivo</span>
+              <button
+                onClick={() => handlePay('efectivo')}
+                className="flex-1 py-7 rounded-2xl cursor-pointer transition flex flex-col items-center gap-3 text-white"
+                style={{ background: 'var(--brand-green)' }}
+              >
+                <span className="text-2xl font-extrabold">$</span>
+                <span className="text-lg font-bold">Efectivo</span>
               </button>
-              <button onClick={() => handlePay('transferencia')} className="flex-1 py-6 bg-blue-600 text-white rounded-2xl cursor-pointer hover:bg-blue-700 transition flex flex-col items-center gap-2">
-                <span className="text-4xl">📱</span>
-                <span className="text-xl font-bold">Transferencia</span>
+              <button
+                onClick={() => handlePay('transferencia')}
+                className="flex-1 py-7 bg-blue-600 text-white rounded-2xl cursor-pointer hover:bg-blue-700 transition flex flex-col items-center gap-3"
+              >
+                <svg className="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span className="text-lg font-bold">Transferencia</span>
               </button>
             </div>
-            <button onClick={() => setShowPayment(false)} className="mt-5 px-8 py-3 bg-slate-100 rounded-xl text-slate-500 cursor-pointer hover:bg-slate-200 transition font-medium">
+            <button
+              onClick={() => setShowPayment(false)}
+              className="mt-6 px-8 py-3 rounded-xl text-sm font-semibold cursor-pointer transition"
+              style={{ background: 'var(--surface-warm)', color: 'var(--text-secondary)' }}
+            >
               Cancelar
             </button>
           </div>
         </div>
       )}
 
-      {/* Confirmation modal */}
+      {/* ─── Confirmation modal ─── */}
       {showConfirm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl p-12 w-[400px] text-center">
-            <div className="text-6xl mb-4">✅</div>
-            <h2 className="text-2xl font-bold text-slate-800 mb-2">
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 backdrop-blur-sm">
+          <div className="rounded-2xl p-12 w-[400px] text-center" style={{ background: 'var(--card)' }}>
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"
+              style={{ background: 'var(--brand-green)' }}
+            >
+              <svg className="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--text-primary)' }}>
               {lastPayMethod === 'efectivo' ? 'Efectivo' : 'Transferencia'}
             </h2>
-            <p className="text-base text-slate-500 mb-6">
+            <p className="text-sm mb-8" style={{ color: 'var(--text-muted)' }}>
               {lastHadComanda ? 'Ticket impreso + comanda a cocina' : 'Ticket impreso'}
             </p>
-            <button onClick={newSale} className="px-12 py-4 bg-slate-800 text-white rounded-xl text-lg font-bold cursor-pointer hover:bg-slate-900 transition">
+            <button
+              onClick={newSale}
+              className="px-10 py-4 text-white rounded-xl text-base font-bold cursor-pointer transition"
+              style={{ background: 'var(--brand-dark)' }}
+            >
               Nueva venta
             </button>
           </div>
@@ -302,21 +451,39 @@ export default function POS() {
   );
 }
 
-function ProductButton({ product, onAdd }: { product: Product; onAdd: (p: Product) => void }) {
+function ProductCard({ product, onAdd, accentClass }: {
+  product: Product;
+  onAdd: (p: Product) => void;
+  accentClass: string;
+}) {
   const fmt = (n: number) => '$' + n.toLocaleString('es-AR');
   return (
     <button
       onClick={() => onAdd(product)}
-      className="bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer flex flex-col items-center gap-2 hover:border-blue-400 hover:shadow-md transition active:scale-95 min-h-[100px]"
+      className={`rounded-xl p-4 cursor-pointer flex flex-col justify-between gap-2 transition active:scale-95 min-h-[100px] border-l-4 text-left ${accentClass}`}
+      style={{
+        background: 'var(--card)',
+        border: '1px solid var(--border)',
+        borderLeftWidth: '4px',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+      }}
     >
-      <span className="text-3xl">{product.emoji}</span>
-      <span className="text-sm font-semibold text-slate-800 text-center leading-tight">{product.name}</span>
-      <span className="text-sm text-slate-500">{fmt(product.price)}</span>
-      {product.stock !== null && (
-        <span className={`text-xs ${product.stock < 5 ? 'text-red-600 font-bold' : 'text-slate-400'}`}>
-          Stock: {product.stock}
+      <span className="text-[15px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
+        {product.name}
+      </span>
+      <div className="flex items-end justify-between w-full">
+        <span className="text-lg font-extrabold tabular-nums" style={{ color: 'var(--text-primary)' }}>
+          {fmt(product.price)}
         </span>
-      )}
+        {product.stock !== null && (
+          <span
+            className="text-[11px] font-semibold"
+            style={{ color: product.stock < 5 ? '#dc2626' : 'var(--text-muted)' }}
+          >
+            {product.stock} u.
+          </span>
+        )}
+      </div>
     </button>
   );
 }
