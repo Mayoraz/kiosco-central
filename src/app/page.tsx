@@ -227,34 +227,31 @@ export default function POS() {
                       .filter((p): p is Product => !!p && p.category === activeCategory);
                     if (groupProds.length === 0) continue;
 
+                    const firstBrand = groupProds[0]?.brand;
+                    const brand = firstBrand ? BRANDS[firstBrand] : null;
+
                     elements.push(
                       <div
                         key={group.key}
-                        className="rounded-xl p-4 flex flex-col gap-3 border-l-4"
+                        className="rounded-xl p-3 flex flex-col gap-2"
                         style={{
                           background: 'var(--card)',
                           border: '1px solid var(--border)',
-                          borderLeft: '4px solid',
+                          borderLeft: brand ? `4px solid ${brand.bg}` : '4px solid var(--border)',
                         }}
-                        // Apply category accent via the first product's category
                         data-category={groupProds[0]?.category}
                       >
-                        {(() => {
-                          const firstBrand = groupProds[0]?.brand;
-                          const brand = firstBrand ? BRANDS[firstBrand] : null;
-                          return brand ? (
+                        <div className="flex items-center gap-2">
+                          {brand && (
                             <div
-                              className="rounded-lg px-3 py-1.5 text-center font-black text-[13px] tracking-tight self-start"
+                              className="rounded px-2 py-0.5 font-black text-[12px] tracking-tight"
                               style={{ background: brand.bg, color: brand.text }}
                             >
                               {brand.short || brand.name}
                             </div>
-                          ) : null;
-                        })()}
-                        <span className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-                          {group.name}
-                        </span>
-                        <div className="flex flex-wrap gap-2">
+                          )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
                           {groupProds.map(p => {
                             const idx = group.productIds.indexOf(p.id);
                             const label = group.variantLabels[idx] || p.name;
@@ -262,7 +259,7 @@ export default function POS() {
                               <button
                                 key={p.id}
                                 onClick={() => addToOrder(p)}
-                                className="flex-1 min-w-[60px] px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition active:scale-95"
+                                className="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer transition active:scale-95"
                                 style={{
                                   background: 'var(--surface-warm)',
                                   border: '1px solid var(--border)',
@@ -270,7 +267,7 @@ export default function POS() {
                                 }}
                               >
                                 <span className="block leading-tight">{label}</span>
-                                <span className="block text-[10px] font-medium mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                                <span className="block text-[10px] font-medium" style={{ color: 'var(--text-muted)' }}>
                                   {fmt(p.price)}
                                 </span>
                               </button>
@@ -472,40 +469,41 @@ function ProductCard({ product, onAdd, accentClass }: {
   return (
     <button
       onClick={() => onAdd(product)}
-      className={`rounded-xl p-4 cursor-pointer flex flex-col justify-between gap-2 transition active:scale-95 min-h-[100px] border-l-4 text-left ${accentClass}`}
+      className={`rounded-xl p-3 cursor-pointer flex flex-col justify-between gap-1.5 transition active:scale-95 text-left`}
       style={{
         background: 'var(--card)',
         border: '1px solid var(--border)',
-        borderLeftWidth: '4px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+        borderLeft: product.brand && BRANDS[product.brand] ? `4px solid ${BRANDS[product.brand].bg}` : '4px solid var(--border)',
       }}
     >
-      {product.brand && BRANDS[product.brand] ? (
-        <div
-          className="rounded-lg px-3 py-1.5 text-center font-black text-[13px] tracking-tight self-start"
-          style={{
-            background: BRANDS[product.brand].bg,
-            color: BRANDS[product.brand].text,
-          }}
-        >
-          {BRANDS[product.brand].short || BRANDS[product.brand].name}
-        </div>
-      ) : null}
-      <span className="text-[15px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
+      <div className="flex items-center gap-2">
+        {product.brand && BRANDS[product.brand] ? (
+          <div
+            className="rounded px-2 py-0.5 font-black text-[11px] tracking-tight"
+            style={{
+              background: BRANDS[product.brand].bg,
+              color: BRANDS[product.brand].text,
+            }}
+          >
+            {BRANDS[product.brand].short || BRANDS[product.brand].name}
+          </div>
+        ) : null}
+        {product.stock !== null && (
+          <span
+            className="text-[10px] font-semibold ml-auto"
+            style={{ color: product.stock < 5 ? '#dc2626' : 'var(--text-muted)' }}
+          >
+            {product.stock}u
+          </span>
+        )}
+      </div>
+      <span className="text-[13px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>
         {product.name}
       </span>
       <div className="flex items-end justify-between w-full">
-        <span className="text-lg font-extrabold tabular-nums" style={{ color: 'var(--text-primary)' }}>
+        <span className="text-base font-extrabold tabular-nums" style={{ color: 'var(--text-primary)' }}>
           {fmt(product.price)}
         </span>
-        {product.stock !== null && (
-          <span
-            className="text-[11px] font-semibold"
-            style={{ color: product.stock < 5 ? '#dc2626' : 'var(--text-muted)' }}
-          >
-            {product.stock} u.
-          </span>
-        )}
       </div>
     </button>
   );

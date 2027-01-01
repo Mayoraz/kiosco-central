@@ -155,8 +155,7 @@ export interface ProductGroup {
 export const productGroups: ProductGroup[] = [
   { key: 'coca', name: 'Coca-Cola', emoji: '🥤', productIds: ['coca-500', 'coca-500-zero', 'coca-15', 'coca-15-zero'], variantLabels: ['500ml', 'Zero 500', '1.5L', 'Zero 1.5L'] },
   { key: 'sprite', name: 'Sprite', emoji: '🥤', productIds: ['sprite-500', 'sprite-15'], variantLabels: ['500ml', '1.5L'] },
-  { key: 'aquarius-15', name: 'Aquarius 1.5L', emoji: '🥤', productIds: ['aquarius-15-pera', 'aquarius-15-uva', 'aquarius-15-naranja', 'aquarius-15-manzana'], variantLabels: ['Pera', 'Uva', 'Naranja', 'Manzana'] },
-  { key: 'aquarius-500', name: 'Aquarius 500ml', emoji: '🥤', productIds: ['aquarius-500-naranja', 'aquarius-500-uva', 'aquarius-500-pomelo', 'aquarius-500-limonada', 'aquarius-500-pera'], variantLabels: ['Naranja', 'Uva', 'Pomelo', 'Limonada', 'Pera'] },
+  { key: 'aquarius', name: 'Aquarius', emoji: '🥤', productIds: ['aquarius-15-pera', 'aquarius-15-uva', 'aquarius-15-naranja', 'aquarius-15-manzana', 'aquarius-500-naranja', 'aquarius-500-uva', 'aquarius-500-pomelo', 'aquarius-500-limonada', 'aquarius-500-pera'], variantLabels: ['Pera 1.5', 'Uva 1.5', 'Nar. 1.5', 'Manz. 1.5', 'Nar. 500', 'Uva 500', 'Pom. 500', 'Lim. 500', 'Pera 500'] },
   { key: 'powerade', name: 'Powerade', emoji: '⚡', productIds: ['powerade-manzana', 'powerade-uva', 'powerade-naranja', 'powerade-blast', 'powerade-tropical'], variantLabels: ['Manzana', 'Uva', 'Naranja', 'Blast', 'Tropical'] },
   { key: 'tang', name: 'Tang', emoji: '🧃', productIds: ['tang-multifruta', 'tang-anana', 'tang-manzana', 'tang-naranja'], variantLabels: ['Multi', 'Ananá', 'Manzana', 'Naranja'] },
   { key: 'cepita', name: 'Cepita 1L', emoji: '🧃', productIds: ['cepita-naranja', 'cepita-manzana'], variantLabels: ['Naranja', 'Manzana'] },
