@@ -115,3 +115,25 @@ export const favoritosIds = [
 
 // IDs de categoría "comidas" para saber cuándo imprimir comanda a cocina
 export const comidaCategoryId = 'comidas';
+
+// Agrupación de productos con variantes
+export interface ProductGroup {
+  key: string;
+  name: string;
+  emoji: string;
+  productIds: string[];
+  variantLabels: string[];
+}
+
+export const productGroups: ProductGroup[] = [
+  { key: 'coca', name: 'Coca-Cola', emoji: '🥤', productIds: ['coca-500', 'coca-500-zero', 'coca-15', 'coca-15-zero'], variantLabels: ['500ml', 'Zero 500', '1.5L', 'Zero 1.5L'] },
+  { key: 'aquarius-15', name: 'Aquarius 1.5L', emoji: '🥤', productIds: ['aquarius-15-pera', 'aquarius-15-uva', 'aquarius-15-naranja', 'aquarius-15-manzana'], variantLabels: ['Pera', 'Uva', 'Naranja', 'Manzana'] },
+  { key: 'aquarius-500', name: 'Aquarius 500ml', emoji: '🥤', productIds: ['aquarius-500-naranja', 'aquarius-500-uva', 'aquarius-500-pomelo', 'aquarius-500-limonada', 'aquarius-500-pera'], variantLabels: ['Naranja', 'Uva', 'Pomelo', 'Limonada', 'Pera'] },
+  { key: 'powerade', name: 'Powerade', emoji: '⚡', productIds: ['powerade-manzana', 'powerade-uva', 'powerade-naranja', 'powerade-blast', 'powerade-tropical'], variantLabels: ['Manzana', 'Uva', 'Naranja', 'Blast', 'Tropical'] },
+  { key: 'tang', name: 'Tang', emoji: '🧃', productIds: ['tang-multifruta', 'tang-anana', 'tang-manzana', 'tang-naranja'], variantLabels: ['Multi', 'Ananá', 'Manzana', 'Naranja'] },
+  { key: 'cepita', name: 'Cepita 1L', emoji: '🧃', productIds: ['cepita-naranja', 'cepita-manzana'], variantLabels: ['Naranja', 'Manzana'] },
+  { key: 'dolce', name: 'Dolce Gusto', emoji: '☕', productIds: ['dolce-gusto-lungo', 'dolce-gusto-con-leche'], variantLabels: ['Lungo', 'C/Leche'] },
+];
+
+// Set de IDs que pertenecen a un grupo
+export const groupedProductIds = new Set(productGroups.flatMap(g => g.productIds));

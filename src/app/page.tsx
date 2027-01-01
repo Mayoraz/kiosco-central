@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { categories, favoritosIds, comidaCategoryId } from '@/lib/data';
+import { categories, favoritosIds, comidaCategoryId, productGroups, groupedProductIds } from '@/lib/data';
 import type { Product } from '@/lib/data';
 import type { OrderItem } from '@/lib/store';
 import { getProducts, saveSale, getTodayTotal } from '@/lib/store';
@@ -143,22 +143,61 @@ export default function POS() {
           {/* Products grid */}
           <div className="flex-1 p-4 overflow-y-auto">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-              {filteredProducts.map(product => (
-                <button
-                  key={product.id}
-                  onClick={() => addToOrder(product)}
-                  className="bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer flex flex-col items-center gap-2 hover:border-blue-400 hover:shadow-md transition active:scale-95 min-h-[100px]"
-                >
-                  <span className="text-3xl">{product.emoji}</span>
-                  <span className="text-sm font-semibold text-slate-800 text-center leading-tight">{product.name}</span>
-                  <span className="text-sm text-slate-500">{fmt(product.price)}</span>
-                  {product.stock !== null && (
-                    <span className={`text-xs ${product.stock < 5 ? 'text-red-600 font-bold' : 'text-slate-400'}`}>
-                      Stock: {product.stock}
-                    </span>
-                  )}
-                </button>
-              ))}
+              {activeCategory === 'favoritos' ? (
+                /* Favoritos: botones individuales para acceso rápido */
+                filteredProducts.map(product => (
+                  <ProductButton key={product.id} product={product} onAdd={addToOrder} />
+                ))
+              ) : (
+                /* Otras categorías: agrupar variantes */
+                (() => {
+                  const usedIds = new Set<string>();
+                  const elements: React.ReactNode[] = [];
+
+                  // Grupos que aplican a esta categoría
+                  for (const group of productGroups) {
+                    const groupProds = group.productIds
+                      .map(id => products.find(p => p.id === id))
+                      .filter((p): p is Product => !!p && p.category === activeCategory);
+                    if (groupProds.length === 0) continue;
+
+                    elements.push(
+                      <div key={group.key} className="bg-white border-2 border-slate-200 rounded-xl p-3 flex flex-col items-center gap-2 min-h-[90px]">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-2xl">{group.emoji}</span>
+                          <span className="text-sm font-bold text-slate-800">{group.name}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 justify-center w-full">
+                          {groupProds.map(p => {
+                            const idx = group.productIds.indexOf(p.id);
+                            const label = group.variantLabels[idx] || p.name;
+                            return (
+                              <button
+                                key={p.id}
+                                onClick={() => addToOrder(p)}
+                                className="flex-1 min-w-[50px] px-2 py-1.5 bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 cursor-pointer hover:border-blue-400 hover:bg-white transition active:scale-93 text-center"
+                              >
+                                <span className="block leading-tight">{label}</span>
+                                <span className="block text-[10px] text-slate-500 font-medium mt-0.5">{fmt(p.price)}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                    groupProds.forEach(p => usedIds.add(p.id));
+                  }
+
+                  // Productos individuales (no agrupados)
+                  for (const product of filteredProducts) {
+                    if (!usedIds.has(product.id)) {
+                      elements.push(<ProductButton key={product.id} product={product} onAdd={addToOrder} />);
+                    }
+                  }
+
+                  return elements;
+                })()
+              )}
             </div>
           </div>
         </div>
@@ -257,5 +296,24 @@ export default function POS() {
         </div>
       )}
     </div>
+  );
+}
+
+function ProductButton({ product, onAdd }: { product: Product; onAdd: (p: Product) => void }) {
+  const fmt = (n: number) => '$' + n.toLocaleString('es-AR');
+  return (
+    <button
+      onClick={() => onAdd(product)}
+      className="bg-white border-2 border-slate-200 rounded-xl p-4 cursor-pointer flex flex-col items-center gap-2 hover:border-blue-400 hover:shadow-md transition active:scale-95 min-h-[100px]"
+    >
+      <span className="text-3xl">{product.emoji}</span>
+      <span className="text-sm font-semibold text-slate-800 text-center leading-tight">{product.name}</span>
+      <span className="text-sm text-slate-500">{fmt(product.price)}</span>
+      {product.stock !== null && (
+        <span className={`text-xs ${product.stock < 5 ? 'text-red-600 font-bold' : 'text-slate-400'}`}>
+          Stock: {product.stock}
+        </span>
+      )}
+    </button>
   );
 }
