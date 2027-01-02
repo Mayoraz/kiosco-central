@@ -28,6 +28,7 @@ const catPillColors: Record<string, string> = {
 };
 
 export default function POS() {
+  const [mode, setMode] = useState<'home' | 'kiosco' | 'comidas' | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [activeCategory, setActiveCategory] = useState('favoritos');
   const [order, setOrder] = useState<OrderItem[]>([]);
@@ -105,10 +106,75 @@ export default function POS() {
   const newSale = () => {
     setOrder([]);
     setShowConfirm(false);
+    setMode(null);
     setActiveCategory('favoritos');
   };
 
+  const enterMode = (m: 'kiosco' | 'comidas') => {
+    setMode(m);
+    setActiveCategory(m === 'comidas' ? 'comidas' : 'favoritos');
+  };
+
   const fmt = (n: number) => '$' + n.toLocaleString('es-AR');
+
+  // ─── PANTALLA DE INICIO ───
+  if (!mode) {
+    return (
+      <div className="h-screen flex flex-col" style={{ background: 'var(--surface)' }}>
+        <header
+          className="shrink-0 px-8 flex items-center justify-center"
+          style={{
+            background: 'linear-gradient(135deg, #1a2e1f 0%, #243d2c 100%)',
+            height: '72px',
+            borderBottom: '3px solid var(--brand-accent)',
+          }}
+        >
+          <div className="flex items-center gap-4">
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center text-lg font-black"
+              style={{ background: 'var(--brand-accent)', color: 'var(--brand-dark)' }}
+            >
+              T
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold tracking-wide text-white leading-none" style={{ letterSpacing: '0.08em' }}>
+                LA TRÄCTORÍA
+              </h1>
+              <span className="text-[11px] font-medium tracking-widest uppercase leading-none" style={{ color: 'var(--brand-accent-light)', opacity: 0.8 }}>
+                Sándwiches &amp; Panchos
+              </span>
+            </div>
+          </div>
+        </header>
+        <div className="flex-1 flex min-h-0">
+          <button
+            onClick={() => enterMode('kiosco')}
+            className="flex-1 flex flex-col items-center justify-center gap-6 cursor-pointer transition hover:opacity-90 active:scale-[0.98]"
+            style={{ background: 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)' }}
+          >
+            <span className="text-7xl">🏪</span>
+            <span className="text-3xl font-extrabold" style={{ color: 'var(--text-primary)' }}>Kiosco</span>
+            <span className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>Bebidas · Galletitas · Helados · Yerbas</span>
+          </button>
+          <div className="w-px" style={{ background: 'var(--border)' }} />
+          <button
+            onClick={() => enterMode('comidas')}
+            className="flex-1 flex flex-col items-center justify-center gap-6 cursor-pointer transition hover:opacity-90 active:scale-[0.98]"
+            style={{ background: 'linear-gradient(135deg, #fef7ed 0%, #fed7aa 100%)' }}
+          >
+            <span className="text-7xl">🌭</span>
+            <span className="text-3xl font-extrabold" style={{ color: 'var(--text-primary)' }}>Panchos &amp; Pizzas</span>
+            <span className="text-sm font-medium" style={{ color: 'var(--text-muted)' }}>Pancho Alemán · Pizza · Comidas</span>
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Filtrar categorías según el modo
+  const visibleCategories = mode === 'comidas'
+    ? categories.filter(c => c.id === 'comidas')
+    : categories.filter(c => c.id !== 'comidas');
 
   return (
     <div className="h-screen flex flex-col" style={{ background: 'var(--surface)' }}>
@@ -122,6 +188,18 @@ export default function POS() {
         }}
       >
         <div className="flex items-center gap-4">
+          {/* Botón volver */}
+          <button
+            onClick={() => { if (order.length === 0) setMode(null); }}
+            className="w-10 h-10 rounded-lg flex items-center justify-center text-lg cursor-pointer transition active:scale-90"
+            style={{
+              background: order.length > 0 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.1)',
+              color: order.length > 0 ? 'rgba(255,255,255,0.3)' : 'var(--brand-accent-light)',
+            }}
+            title={order.length > 0 ? 'Vaciá el ticket para volver' : 'Volver al inicio'}
+          >
+            ←
+          </button>
           {/* Brand mark */}
           <div
             className="w-10 h-10 rounded-lg flex items-center justify-center text-lg font-black"
@@ -183,7 +261,7 @@ export default function POS() {
             className="flex gap-2 px-5 py-3 overflow-x-auto shrink-0"
             style={{ background: 'var(--surface-warm)', borderBottom: '1px solid var(--border)' }}
           >
-            {categories.map(cat => (
+            {visibleCategories.map(cat => (
               <button
                 key={cat.id}
                 onClick={() => setActiveCategory(cat.id)}
