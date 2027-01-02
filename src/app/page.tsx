@@ -153,11 +153,11 @@ export default function POS() {
             <div className="w-px h-8" style={{ background: 'rgba(255,255,255,0.15)' }} />
             <div className="flex gap-4">
               <div className="flex flex-col items-center">
-                <span className="text-[10px] uppercase tracking-wider text-green-400/70">Efvo</span>
+                <span className="text-[10px] uppercase tracking-wider text-green-400/70">Efectivo</span>
                 <span className="text-sm font-semibold text-green-400 tabular-nums">{fmt(todayTotals.efectivo)}</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px] uppercase tracking-wider text-blue-400/70">Transf</span>
+                <span className="text-[10px] uppercase tracking-wider text-blue-400/70">Transferencia</span>
                 <span className="text-sm font-semibold text-blue-400 tabular-nums">{fmt(todayTotals.transferencia)}</span>
               </div>
             </div>
