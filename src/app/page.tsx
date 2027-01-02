@@ -157,7 +157,7 @@ export default function POS() {
                 <span className="text-sm font-semibold text-green-400 tabular-nums">{fmt(todayTotals.efectivo)}</span>
               </div>
               <div className="flex flex-col items-center">
-                <span className="text-[10px] uppercase tracking-wider text-blue-400/70">Transferencia</span>
+                <span className="text-[10px] uppercase tracking-wider text-blue-400/70">Electrónico</span>
                 <span className="text-sm font-semibold text-blue-400 tabular-nums">{fmt(todayTotals.transferencia)}</span>
               </div>
             </div>
