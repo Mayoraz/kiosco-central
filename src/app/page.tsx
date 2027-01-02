@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { categories, favoritosIds, comidaCategoryId, productGroups, BRANDS } from '@/lib/data';
+import { categories, favoritosIds, comidaCategoryId, productGroups, groupedProductIds, BRANDS } from '@/lib/data';
 import type { Product } from '@/lib/data';
 import type { OrderItem } from '@/lib/store';
 import { getProducts, saveSale, getTodayTotal } from '@/lib/store';
-import { generateTicketHTML, printTicket } from '@/lib/ticket';
+import { smartPrint } from '@/lib/escpos';
 import Link from 'next/link';
 
 // Category color mapping
@@ -78,7 +78,7 @@ export default function POS() {
   const itemCount = order.reduce((sum, item) => sum + item.qty, 0);
   const hasComida = order.some(item => item.product.category === comidaCategoryId);
 
-  const handlePay = (method: 'efectivo' | 'transferencia') => {
+  const handlePay = async (method: 'efectivo' | 'transferencia') => {
     const ticketNumber = Date.now() % 100000;
     const sale = {
       id: crypto.randomUUID(),
@@ -90,15 +90,9 @@ export default function POS() {
     };
 
     saveSale(sale);
-    const ticketHTML = generateTicketHTML(order, total, method, ticketNumber);
-    printTicket(ticketHTML);
 
-    if (hasComida) {
-      setTimeout(() => {
-        const comandaHTML = generateTicketHTML(order, total, method, ticketNumber, true);
-        printTicket(comandaHTML);
-      }, 500);
-    }
+    // Impresión: intenta WebUSB (Hasar 181), fallback a window.print()
+    smartPrint(order, total, method, ticketNumber, hasComida);
 
     setLastPayMethod(method);
     setLastHadComanda(hasComida);
@@ -207,24 +201,15 @@ export default function POS() {
           {/* Products grid */}
           <div className="flex-1 p-4 overflow-y-auto">
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 auto-rows-fr" style={{ minHeight: '100%' }}>
-              {activeCategory === 'favoritos' ? (
-                filteredProducts.map(product => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    onAdd={addToOrder}
-                    accentClass={catColors[product.category] || catColors.varios}
-                  />
-                ))
-              ) : (
-                (() => {
+              {(() => {
                   const usedIds = new Set<string>();
                   const elements: React.ReactNode[] = [];
+                  const isFav = activeCategory === 'favoritos';
 
                   for (const group of productGroups) {
                     const groupProds = group.productIds
                       .map(id => products.find(p => p.id === id))
-                      .filter((p): p is Product => !!p && p.category === activeCategory);
+                      .filter((p): p is Product => !!p && (isFav ? favoritosIds.includes(p.id) : p.category === activeCategory));
                     if (groupProds.length === 0) continue;
 
                     const firstBrand = groupProds[0]?.brand;
@@ -277,21 +262,20 @@ export default function POS() {
                   }
 
                   for (const product of filteredProducts) {
-                    if (!usedIds.has(product.id)) {
+                    if (!usedIds.has(product.id) && !groupedProductIds.has(product.id)) {
                       elements.push(
                         <ProductCard
                           key={product.id}
                           product={product}
                           onAdd={addToOrder}
-                          accentClass={catColors[activeCategory] || catColors.varios}
+                          accentClass={catColors[isFav ? product.category : activeCategory] || catColors.varios}
                         />
                       );
                     }
                   }
 
                   return elements;
-                })()
-              )}
+                })()}
             </div>
           </div>
         </div>
@@ -304,13 +288,24 @@ export default function POS() {
             borderLeft: '2px solid var(--border)',
           }}
         >
-          <div className="px-6 py-5" style={{ borderBottom: '1px solid var(--border)' }}>
-            <div className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
-              Ticket actual
+          <div className="px-5 py-4 flex items-center justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
+            <div>
+              <div className="text-base font-bold" style={{ color: 'var(--text-primary)' }}>
+                Ticket actual
+              </div>
+              <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                {itemCount === 0 ? 'Sin productos' : `${itemCount} producto${itemCount !== 1 ? 's' : ''}`}
+              </div>
             </div>
-            <div className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              {itemCount === 0 ? 'Sin productos' : `${itemCount} producto${itemCount !== 1 ? 's' : ''}`}
-            </div>
+            {order.length > 0 && (
+              <button
+                onClick={() => setOrder([])}
+                className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition active:scale-95"
+                style={{ background: '#fee2e2', color: '#991b1b' }}
+              >
+                Vaciar
+              </button>
+            )}
           </div>
 
           <div className="flex-1 overflow-y-auto py-2">
@@ -330,22 +325,22 @@ export default function POS() {
                       {fmt(item.product.price)} c/u
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => removeFromOrder(item.product.id)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-base cursor-pointer transition"
-                      style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+                      className="w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold cursor-pointer transition active:scale-90"
+                      style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626' }}
                       aria-label="Quitar uno"
                     >
                       −
                     </button>
-                    <span className="text-sm font-bold w-6 text-center tabular-nums" style={{ color: 'var(--text-primary)' }}>
+                    <span className="text-sm font-bold w-7 text-center tabular-nums" style={{ color: 'var(--text-primary)' }}>
                       {item.qty}
                     </span>
                     <button
                       onClick={() => addToOrder(item.product)}
-                      className="w-8 h-8 rounded-lg flex items-center justify-center text-base cursor-pointer transition"
-                      style={{ border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
+                      className="w-11 h-11 rounded-xl flex items-center justify-center text-lg font-bold cursor-pointer transition active:scale-90"
+                      style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', color: '#16a34a' }}
                       aria-label="Agregar uno"
                     >
                       +

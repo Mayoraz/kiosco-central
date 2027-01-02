@@ -31,6 +31,8 @@ export const BRANDS: Record<string, Brand> = {
   'cepita':       { name: 'Cepita',        bg: '#f7941d', text: '#fff' },
   'tang':         { name: 'Tang',          bg: '#ff6600', text: '#fff' },
   'arcor':        { name: 'Arcor',         bg: '#e30613', text: '#fff' },
+  'helados':      { name: 'Helados',      bg: '#4fc3f7', text: '#fff' },
+  'yerbas':       { name: 'Yerbas',       bg: '#2e7d32', text: '#fff' },
   'taragui':      { name: 'Taragüi',      bg: '#006838', text: '#fff' },
   'mananita':     { name: 'Mañanita',     bg: '#8dc63f', text: '#fff' },
   'nobleza':      { name: 'Nobleza Gaucha', bg: '#5c2d91', text: '#fff', short: 'Nobleza' },
@@ -105,20 +107,20 @@ export const initialProducts: Product[] = [
   { id: 'palito-lungo', name: 'Palito Lungo', price: 3000, cost: 1126.05, category: 'kiosco', stock: 21, emoji: '🍦', brand: 'arcor' },
 
   // Galletitas
-  { id: 'kesitas', name: 'Galletitas Kesitas', price: 3000, cost: 1479.99, category: 'kiosco', stock: 4, emoji: '🍪', brand: 'kesitas' },
-  { id: 'rex', name: 'Galletitas Rex', price: 3000, cost: 1479.99, category: 'kiosco', stock: 2, emoji: '🍪', brand: 'rex' },
-  { id: 'alem-malteria', name: 'Galleta Alem Malteria', price: 3000, cost: 1428.10, category: 'kiosco', stock: 5, emoji: '🍪', brand: 'alem' },
-  { id: 'alem-cubito', name: 'Galleta Alem Cubito', price: 3000, cost: 1634.00, category: 'kiosco', stock: 4, emoji: '🍪', brand: 'alem' },
-  { id: 'surtido-bagley', name: 'Surtido Bagley', price: 4000, cost: 2285.31, category: 'kiosco', stock: 4, emoji: '🍪', brand: 'bagley' },
-  { id: 'trio-pepas', name: 'Galletitas Trio Pepas', price: 3000, cost: 1479.99, category: 'kiosco', stock: 2, emoji: '🍪', brand: 'trio' },
-  { id: 'satur-talitas', name: 'Galletitas Satur Talitas', price: 3000, cost: 1054.03, category: 'kiosco', stock: 11, emoji: '🍪', brand: 'satur' },
+  { id: 'kesitas', name: 'Galletita Kesitas', price: 3000, cost: 1479.99, category: 'kiosco', stock: 4, emoji: '🍪', brand: 'kesitas' },
+  { id: 'rex', name: 'Galletita Rex', price: 3000, cost: 1479.99, category: 'kiosco', stock: 2, emoji: '🍪', brand: 'rex' },
+  { id: 'alem-malteria', name: 'Galletita Alem Malteria', price: 3000, cost: 1428.10, category: 'kiosco', stock: 5, emoji: '🍪', brand: 'alem' },
+  { id: 'alem-cubito', name: 'Galletita Alem Cubito', price: 3000, cost: 1634.00, category: 'kiosco', stock: 4, emoji: '🍪', brand: 'alem' },
+  { id: 'surtido-bagley', name: 'Galletitas Surtido Bagley', price: 4000, cost: 2285.31, category: 'kiosco', stock: 4, emoji: '🍪', brand: 'bagley' },
+  { id: 'trio-pepas', name: 'Galletita Trio Pepas', price: 3000, cost: 1479.99, category: 'kiosco', stock: 2, emoji: '🍪', brand: 'trio' },
+  { id: 'satur-talitas', name: 'Galletita Satur Talitas', price: 3000, cost: 1054.03, category: 'kiosco', stock: 11, emoji: '🍪', brand: 'satur' },
 
   // Yerbas
-  { id: 'taragui-500', name: 'Taragüi 500g', price: 4500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'taragui' },
-  { id: 'mananita-500', name: 'Mañanita 500g', price: 4500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'mananita' },
-  { id: 'nobleza-gaucha-500', name: 'Nobleza Gaucha 500g', price: 4500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'nobleza' },
-  { id: 'rei-verde-500', name: 'Rei Verde Amarilla 500g', price: 5500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'rei-verde' },
-  { id: 'uruguai-500', name: 'Uruguai 500g', price: 5500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'uruguai' },
+  { id: 'taragui-500', name: 'Yerba Taragüi 500g', price: 4500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'taragui' },
+  { id: 'mananita-500', name: 'Yerba Mañanita 500g', price: 4500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'mananita' },
+  { id: 'nobleza-gaucha-500', name: 'Yerba Nobleza Gaucha 500g', price: 4500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'nobleza' },
+  { id: 'rei-verde-500', name: 'Yerba Rei Verde 500g', price: 5500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'rei-verde' },
+  { id: 'uruguai-500', name: 'Yerba Uruguai 500g', price: 5500, cost: null, category: 'kiosco', stock: null, emoji: '🧉', brand: 'uruguai' },
 
   // Cafés
   { id: 'dolce-gusto-lungo', name: 'Café Dolce Gusto Lungo', price: 5000, cost: 3221.92, category: 'cafes', stock: 5, emoji: '☕', brand: 'dolce-gusto' },
@@ -159,6 +161,8 @@ export const productGroups: ProductGroup[] = [
   { key: 'powerade', name: 'Powerade', emoji: '⚡', productIds: ['powerade-manzana', 'powerade-uva', 'powerade-naranja', 'powerade-blast', 'powerade-tropical'], variantLabels: ['Manzana', 'Uva', 'Naranja', 'Blast', 'Tropical'] },
   { key: 'tang', name: 'Tang', emoji: '🧃', productIds: ['tang-multifruta', 'tang-anana', 'tang-manzana', 'tang-naranja'], variantLabels: ['Multi', 'Ananá', 'Manzana', 'Naranja'] },
   { key: 'cepita', name: 'Cepita 1L', emoji: '🧃', productIds: ['cepita-naranja', 'cepita-manzana'], variantLabels: ['Naranja', 'Manzana'] },
+  { key: 'helados', name: 'Helados', emoji: '🍦', productIds: ['palito-bombon', 'palito-magic', 'palito-samba', 'palito-trio', 'palito-lungo'], variantLabels: ['Bombón', 'Magic', 'Samba', 'Trio', 'Lungo'] },
+  { key: 'yerbas', name: 'Yerbas 500g', emoji: '🧉', productIds: ['taragui-500', 'mananita-500', 'nobleza-gaucha-500', 'rei-verde-500', 'uruguai-500'], variantLabels: ['Taragüi', 'Mañanita', 'Nobleza', 'Rei Verde', 'Uruguai'] },
   { key: 'dolce', name: 'Dolce Gusto', emoji: '☕', productIds: ['dolce-gusto-lungo', 'dolce-gusto-con-leche'], variantLabels: ['Lungo', 'C/Leche'] },
 ];
 
